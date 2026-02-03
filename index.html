@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accueil - Pblog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="index.html">Pblog</a></h1>
+    <nav id="nav"></nav>
+  </header>
+  <main id="main">
+    <article class="article-card">
+      <h2><a href="article.html?id=1">Bienvenue sur Pblog</a></h2>
+      <p>Ceci est le premier article du blog. Playwright est un outil de test end-to-end développé par Microsoft.</p>
+      <p class="article-meta">Par Admin - <span class="comment-count" data-article="1">0</span> commentaire(s)</p>
+    </article>
+    <article class="article-card">
+      <h2><a href="article.html?id=2">Les tests automatisés</a></h2>
+      <p>Les tests automatisés permettent de vérifier le bon fonctionnement d'une application sans intervention humaine.</p>
+      <p class="article-meta">Par Admin - <span class="comment-count" data-article="2">0</span> commentaire(s)</p>
+    </article>
+    <article class="article-card">
+      <h2><a href="article.html?id=3">Pourquoi tester ?</a></h2>
+      <p>Un bug trouvé en production coûte 100 fois plus cher qu'un bug trouvé pendant les tests.</p>
+      <p class="article-meta">Par Admin - <span class="comment-count" data-article="3">0</span> commentaire(s)</p>
+    </article>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    // Mettre à jour le compteur de commentaires
+    document.querySelectorAll('.comment-count').forEach(el => {
+      const id = el.dataset.article;
+      const comments = JSON.parse(localStorage.getItem('pblog_comments_' + id) || '[]');
+      el.textContent = comments.length;
+    });
+  </script>
+</body>
+</html>

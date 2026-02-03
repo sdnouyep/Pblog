@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription - Pblog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="index.html">Pblog</a></h1>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <form id="inscription-form">
+      <h2>Inscription</h2>
+      <div id="error-message" class="error" style="display:none;"></div>
+      <label for="pseudo">Pseudo</label>
+      <input type="text" id="pseudo" name="pseudo" placeholder="Pseudo" required>
+      <label for="password">Mot De Passe</label>
+      <input type="password" id="password" name="password" placeholder="Mot De Passe" required>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="Email" required>
+      <button type="submit">Valider</button>
+    </form>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('inscription-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const pseudo = document.getElementById('pseudo').value.trim();
+      const password = document.getElementById('password').value;
+      const email = document.getElementById('email').value.trim();
+      const errorEl = document.getElementById('error-message');
+
+      if (!pseudo || !password || !email) {
+        errorEl.textContent = 'Tous les champs sont obligatoires.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Charger les utilisateurs existants
+      const users = JSON.parse(localStorage.getItem('pblog_users') || '[]');
+      if (users.find(u => u.pseudo === pseudo)) {
+        errorEl.textContent = 'Ce pseudo est déjà pris.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Enregistrer l'utilisateur
+      users.push({ pseudo, password, email });
+      localStorage.setItem('pblog_users', JSON.stringify(users));
+
+      // Auto-login
+      localStorage.setItem('pblog_session', pseudo);
+
+      // Rediriger vers l'accueil
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

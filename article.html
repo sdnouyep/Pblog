@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Article - Pblog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="index.html">Pblog</a></h1>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <a href="index.html" class="back-link">&larr; Retour aux articles</a>
+    <article class="article-full">
+      <h2 id="article-title"></h2>
+      <p class="article-meta">Par <span id="article-author"></span></p>
+      <div class="content" id="article-content"></div>
+
+      <div class="comments-section">
+        <h3>Commentaires (<span id="comments-count">0</span>)</h3>
+        <div id="comments-list">
+          <p>Aucun commentaire pour le moment.</p>
+        </div>
+
+        <div id="comment-form-area"></div>
+      </div>
+    </article>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const articles = {
+      '1': { title: 'Bienvenue sur Pblog', author: 'Admin', content: 'Ceci est le premier article du blog. Playwright est un outil de test end-to-end développé par Microsoft. Il permet d\'automatiser les interactions avec un navigateur web pour vérifier que les applications fonctionnent correctement.' },
+      '2': { title: 'Les tests automatisés', author: 'Admin', content: 'Les tests automatisés permettent de vérifier le bon fonctionnement d\'une application sans intervention humaine. Ils sont essentiels pour garantir la qualité du logiciel et accélérer les cycles de développement.' },
+      '3': { title: 'Pourquoi tester ?', author: 'Admin', content: 'Un bug trouvé en production coûte 100 fois plus cher qu\'un bug trouvé pendant les tests. Les tests permettent de détecter les régressions rapidement et de livrer avec confiance.' }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const article = articles[id];
+
+    if (!article) {
+      document.querySelector('main').innerHTML = '<p>Article non trouvé.</p>';
+    } else {
+      document.getElementById('article-title').textContent = article.title;
+      document.getElementById('article-author').textContent = article.author;
+      document.getElementById('article-content').innerHTML = '<p>' + article.content + '</p>';
+      document.title = article.title + ' - Pblog';
+
+      // Charger les commentaires
+      function loadComments() {
+        const comments = JSON.parse(localStorage.getItem('pblog_comments_' + id) || '[]');
+        const listEl = document.getElementById('comments-list');
+        document.getElementById('comments-count').textContent = comments.length;
+
+        if (comments.length === 0) {
+          listEl.innerHTML = '<p>Aucun commentaire pour le moment.</p>';
+        } else {
+          listEl.innerHTML = comments.map(c =>
+            '<div class="comment">' +
+              '<span class="comment-author">' + escapeHtml(c.author) + '</span>' +
+              '<p class="comment-text">' + escapeHtml(c.text) + '</p>' +
+            '</div>'
+          ).join('');
+        }
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      loadComments();
+
+      // Formulaire de commentaire (si connecté)
+      const session = localStorage.getItem('pblog_session');
+      const formArea = document.getElementById('comment-form-area');
+
+      if (session) {
+        formArea.innerHTML =
+          '<div class="comment-form">' +
+            '<form id="add-comment-form">' +
+              '<h3>Ajouter un commentaire</h3>' +
+              '<label for="commentaire">Votre commentaire</label>' +
+              '<textarea id="commentaire" name="commentaire" placeholder="Votre commentaire..." required></textarea>' +
+              '<button type="submit">Publier</button>' +
+            '</form>' +
+          '</div>';
+
+        document.getElementById('add-comment-form').addEventListener('submit', function(e) {
+          e.preventDefault();
+          const text = document.getElementById('commentaire').value.trim();
+          if (!text) return;
+
+          const comments = JSON.parse(localStorage.getItem('pblog_comments_' + id) || '[]');
+          comments.push({ author: session, text: text });
+          localStorage.setItem('pblog_comments_' + id, JSON.stringify(comments));
+
+          document.getElementById('commentaire').value = '';
+          loadComments();
+        });
+      } else {
+        formArea.innerHTML = '<p><a href="connexion.html">Connectez-vous</a> pour ajouter un commentaire.</p>';
+      }
+    }
+  </script>
+</body>
+</html>
